@@ -4,790 +4,910 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cut Program — Peeranut</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  :root {
-    --bg: #0E0E14;
-    --surface: #16161F;
-    --surface2: #1C1C28;
-    --border: rgba(255,255,255,0.07);
-    --text: #F0F0F5;
-    --muted: #7A7A96;
-    --accent: #6C63FF;
-    --accent2: #FF6C6C;
-    --green: #3DD68C;
-    --yellow: #F5C542;
-    --orange: #FF8C42;
-    --red: #FF4A4A;
-  }
+:root {
+  --bg: #08080F;
+  --text: #F2F2FF;
+  --muted: rgba(242,242,255,0.45);
+  --glass: rgba(255,255,255,0.07);
+  --glass-border: rgba(255,255,255,0.13);
+  --glass-highlight: rgba(255,255,255,0.22);
+  --glass-shadow: rgba(0,0,0,0.45);
+  --accent: #7B73FF;
+  --green: #3DFFA3;
+  --yellow: #FFD166;
+  --red: #FF6B8A;
+  --cyan: #3DD9FF;
+}
 
-  html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; }
 
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 15px;
-    line-height: 1.6;
-    min-height: 100vh;
-  }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
 
-  /* ── Header ── */
-  .hero {
-    background: linear-gradient(135deg, #0E0E14 0%, #1a1230 50%, #0E0E14 100%);
-    border-bottom: 1px solid var(--border);
-    padding: 56px 24px 48px;
-    position: relative;
-    overflow: hidden;
-  }
-  .hero::before {
-    content: '';
-    position: absolute; inset: 0;
-    background: radial-gradient(ellipse 600px 300px at 70% 50%, rgba(108,99,255,0.12), transparent);
-    pointer-events: none;
-  }
-  .hero-inner { max-width: 960px; margin: 0 auto; position: relative; }
-  .hero-tag {
-    display: inline-block;
-    background: rgba(108,99,255,0.15);
-    border: 1px solid rgba(108,99,255,0.3);
-    color: var(--accent);
-    font-size: 11px; font-weight: 700;
-    letter-spacing: 0.12em; text-transform: uppercase;
-    padding: 4px 12px; border-radius: 100px;
-    margin-bottom: 20px;
-  }
-  .hero h1 {
-    font-size: clamp(32px, 6vw, 56px);
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    margin-bottom: 12px;
-  }
-  .hero h1 span { color: var(--accent); }
-  .hero-sub {
-    color: var(--muted);
-    font-size: 15px;
-    margin-bottom: 40px;
-    max-width: 500px;
-  }
-  .hero-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 12px;
-    max-width: 700px;
-  }
-  .hero-stat {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px 18px;
-  }
-  .hero-stat-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
-  .hero-stat-value { font-size: 22px; font-weight: 800; }
-  .hero-stat-value.bad { color: var(--orange); }
-  .hero-stat-value.ok { color: var(--yellow); }
-  .hero-stat-value.good { color: var(--green); }
+/* ── Gradient orbs (background atmosphere) ── */
+.orb-layer {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none; overflow: hidden;
+}
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.35;
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.orb-1 { width: 600px; height: 600px; background: radial-gradient(circle, #5B21B6, transparent 70%); top: -150px; left: -100px; animation-delay: 0s; }
+.orb-2 { width: 500px; height: 500px; background: radial-gradient(circle, #0E7490, transparent 70%); top: 200px; right: -120px; animation-delay: -6s; }
+.orb-3 { width: 400px; height: 400px; background: radial-gradient(circle, #BE185D, transparent 70%); bottom: 100px; left: 30%; animation-delay: -12s; }
+.orb-4 { width: 350px; height: 350px; background: radial-gradient(circle, #1D4ED8, transparent 70%); bottom: -100px; right: 15%; animation-delay: -4s; }
+@keyframes drift { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(40px, 30px) scale(1.08); } }
 
-  /* ── Layout ── */
-  .main { max-width: 960px; margin: 0 auto; padding: 48px 24px; }
-  .section { margin-bottom: 56px; }
-  .section-title {
-    font-size: 11px; font-weight: 700; color: var(--accent);
-    text-transform: uppercase; letter-spacing: 0.14em;
-    margin-bottom: 8px;
-  }
-  .section-heading {
-    font-size: clamp(22px, 4vw, 30px);
-    font-weight: 800; letter-spacing: -0.02em;
-    margin-bottom: 24px;
-  }
+/* ── Glass utility ── */
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  border-top-color: var(--glass-highlight);
+  box-shadow: 0 8px 40px var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+}
+.glass-light {
+  background: rgba(255,255,255,0.11);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-top-color: rgba(255,255,255,0.32);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.25);
+}
 
-  /* ── Cards ── */
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 24px;
-  }
-  .card + .card { margin-top: 12px; }
-  .card-grid { display: grid; gap: 12px; }
-  .card-grid.cols-2 { grid-template-columns: 1fr 1fr; }
-  .card-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+/* ── Layout ── */
+.page { position: relative; z-index: 1; }
 
-  /* ── Diagnosis ── */
-  .diagnosis-box {
-    background: linear-gradient(135deg, rgba(255,76,76,0.08), rgba(255,140,66,0.05));
-    border: 1px solid rgba(255,76,76,0.2);
-    border-radius: 16px;
-    padding: 28px 28px 24px;
-  }
-  .diagnosis-box h3 { font-size: 18px; font-weight: 800; margin-bottom: 16px; color: var(--orange); }
-  .diagnosis-item {
-    display: flex; gap: 12px;
-    padding: 12px 0;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
-  }
-  .diagnosis-item:last-child { border-bottom: none; padding-bottom: 0; }
-  .diagnosis-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
-  .diagnosis-text strong { color: var(--text); font-weight: 700; display: block; margin-bottom: 2px; }
-  .diagnosis-text span { color: var(--muted); font-size: 13px; }
+/* ── Hero ── */
+.hero {
+  padding: 64px 24px 56px;
+  text-align: center;
+  position: relative;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 16px; border-radius: 100px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  color: rgba(255,255,255,0.7);
+  margin-bottom: 24px;
+}
+.hero h1 {
+  font-size: clamp(38px, 7vw, 72px);
+  font-weight: 800; letter-spacing: -0.03em; line-height: 1.05;
+  margin-bottom: 16px;
+}
+.hero h1 .grad {
+  background: linear-gradient(135deg, #A78BFA, #60A5FA, #34D399);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub { color: var(--muted); max-width: 480px; margin: 0 auto 40px; font-size: 15px; }
 
-  /* ── Trend Table ── */
-  .scan-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .scan-table th {
-    text-align: left; color: var(--muted); font-weight: 600;
-    font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
-    padding: 8px 12px; border-bottom: 1px solid var(--border);
-  }
-  .scan-table td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); }
-  .scan-table tr:last-child td { border-bottom: none; }
-  .scan-table tr.latest td { background: rgba(108,99,255,0.05); }
-  .pill {
-    display: inline-block; padding: 2px 8px;
-    border-radius: 100px; font-size: 11px; font-weight: 700;
-  }
-  .pill.bad { background: rgba(255,74,74,0.15); color: var(--red); }
-  .pill.ok { background: rgba(245,197,66,0.15); color: var(--yellow); }
-  .pill.good { background: rgba(61,214,140,0.15); color: var(--green); }
+/* ── Stat pills in hero ── */
+.hero-pills { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 0; }
+.stat-pill {
+  padding: 10px 20px; border-radius: 100px;
+  display: flex; align-items: center; gap: 10px;
+  cursor: default;
+}
+.stat-pill-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.stat-pill-value { font-size: 18px; font-weight: 800; }
 
-  /* ── Chart ── */
-  .chart-wrap { position: relative; height: 240px; }
+/* ── Section ── */
+.main { max-width: 980px; margin: 0 auto; padding: 0 20px 80px; }
+.sec { margin-bottom: 52px; }
+.sec-tag { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 8px; }
+.sec-head { font-size: clamp(22px, 4vw, 32px); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 24px; }
 
-  /* ── Protocol ── */
-  .protocol-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .macro-card {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 20px;
-  }
-  .macro-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; }
-  .macro-amount { font-size: 28px; font-weight: 800; margin-bottom: 2px; }
-  .macro-kcal { font-size: 12px; color: var(--muted); }
-  .macro-bar { height: 4px; border-radius: 2px; margin-top: 12px; background: rgba(255,255,255,0.06); }
-  .macro-fill { height: 100%; border-radius: 2px; }
+/* ── Day Selector ── */
+.day-selector-wrap {
+  border-radius: 24px;
+  padding: 28px;
+  margin-bottom: 52px;
+}
+.day-tabs {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 8px; margin-bottom: 28px;
+}
+.day-tab {
+  padding: 14px 10px; border-radius: 16px;
+  cursor: pointer; border: none;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px; font-weight: 700;
+  color: var(--muted);
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.day-tab .tab-emoji { font-size: 22px; }
+.day-tab .tab-name { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+.day-tab .tab-kcal { font-size: 15px; font-weight: 800; color: var(--text); margin-top: 2px; }
 
-  /* ── Weekly Schedule ── */
-  .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
-  .day-card {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px 8px;
-    text-align: center;
-  }
-  .day-card.active { border-color: rgba(108,99,255,0.4); background: rgba(108,99,255,0.08); }
-  .day-card.boulder { border-color: rgba(61,214,140,0.4); background: rgba(61,214,140,0.06); }
-  .day-card.cardio { border-color: rgba(245,197,66,0.3); background: rgba(245,197,66,0.05); }
-  .day-card.rest { opacity: 0.5; }
-  .day-name { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 8px; }
-  .day-icon { font-size: 20px; margin-bottom: 6px; display: block; }
-  .day-type { font-size: 10px; font-weight: 700; }
+.day-tab:hover { transform: translateY(-2px); background: rgba(255,255,255,0.09); color: var(--text); }
+.day-tab.active {
+  color: var(--text);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+}
+.day-tab.active[data-type="weights"] { background: rgba(123,115,255,0.25); border-color: rgba(123,115,255,0.5); border-top-color: rgba(160,155,255,0.6); }
+.day-tab.active[data-type="boulder"] { background: rgba(61,255,163,0.12); border-color: rgba(61,255,163,0.4); border-top-color: rgba(100,255,180,0.55); }
+.day-tab.active[data-type="walk"]    { background: rgba(255,209,102,0.12); border-color: rgba(255,209,102,0.4); border-top-color: rgba(255,220,140,0.55); }
+.day-tab.active[data-type="rest"]    { background: rgba(255,107,138,0.12); border-color: rgba(255,107,138,0.4); border-top-color: rgba(255,140,160,0.55); }
 
-  /* ── Supplement ── */
-  .supp-list { display: grid; gap: 8px; }
-  .supp-item {
-    display: flex; align-items: center; gap: 14px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 16px;
-  }
-  .supp-priority {
-    width: 28px; height: 28px;
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 800;
-    flex-shrink: 0;
-  }
-  .supp-priority.p1 { background: rgba(108,99,255,0.2); color: var(--accent); }
-  .supp-priority.p2 { background: rgba(61,214,140,0.15); color: var(--green); }
-  .supp-priority.p3 { background: rgba(255,255,255,0.06); color: var(--muted); }
-  .supp-name { font-weight: 700; font-size: 14px; }
-  .supp-dose { font-size: 12px; color: var(--muted); }
+/* ── Calorie display ── */
+.calorie-display {
+  border-radius: 20px; padding: 32px 28px 24px;
+  margin-bottom: 16px; transition: all 0.3s ease;
+  position: relative; overflow: hidden;
+}
+.calorie-display::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: var(--day-color-subtle, rgba(123,115,255,0.06));
+  pointer-events: none;
+  transition: background 0.3s ease;
+}
+.kcal-main { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 4px; }
+.kcal-number {
+  font-size: clamp(56px, 10vw, 88px);
+  font-weight: 800; letter-spacing: -0.04em; line-height: 1;
+  transition: color 0.3s ease;
+}
+.kcal-unit { font-size: 22px; font-weight: 600; color: var(--muted); padding-bottom: 14px; }
+.kcal-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 20px; }
 
-  /* ── Target ── */
-  .target-row { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border); }
-  .target-row:last-child { border-bottom: none; }
-  .target-metric { flex: 1; font-weight: 700; }
-  .target-from { color: var(--muted); font-size: 13px; }
-  .target-arrow { color: var(--muted); }
-  .target-to { font-weight: 800; color: var(--green); font-size: 17px; }
-  .target-timeline { font-size: 12px; color: var(--muted); text-align: right; }
+/* ── Macro bars ── */
+.macro-bars { display: grid; gap: 14px; }
+.mbar-row { display: flex; align-items: center; gap: 14px; }
+.mbar-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; width: 70px; flex-shrink: 0; }
+.mbar-track { flex: 1; height: 8px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; }
+.mbar-fill { height: 100%; border-radius: 4px; transition: width 0.5s cubic-bezier(0.34, 1.2, 0.64, 1); }
+.mbar-value { font-size: 14px; font-weight: 800; width: 50px; text-align: right; flex-shrink: 0; }
 
-  /* ── Rules card ── */
-  .rule-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
-  .rule-item:last-child { border-bottom: none; }
-  .rule-num { width: 24px; height: 24px; background: rgba(108,99,255,0.15); color: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0; margin-top: 1px; }
-  .rule-text strong { font-weight: 700; display: block; margin-bottom: 2px; font-size: 14px; }
-  .rule-text span { font-size: 13px; color: var(--muted); }
+/* ── Day tip ── */
+.day-tip {
+  border-radius: 14px; padding: 14px 18px;
+  font-size: 13px; color: rgba(255,255,255,0.7);
+  transition: all 0.3s ease;
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.day-tip-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
 
-  /* ── Footer ── */
-  footer {
-    border-top: 1px solid var(--border);
-    text-align: center;
-    padding: 32px 24px;
-    color: var(--muted);
-    font-size: 12px;
-  }
+/* ── Glass cards grid ── */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.gcard { border-radius: 20px; padding: 24px; }
 
-  @media (max-width: 640px) {
-    .card-grid.cols-2, .card-grid.cols-3 { grid-template-columns: 1fr; }
-    .protocol-grid { grid-template-columns: 1fr; }
-    .week-grid { grid-template-columns: repeat(4, 1fr); }
-    .scan-table { font-size: 11px; }
-    .scan-table th, .scan-table td { padding: 8px 6px; }
-  }
+/* ── Diagnosis items ── */
+.diag-item { display: flex; gap: 14px; padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.diag-item:last-child { border-bottom: none; padding-bottom: 0; }
+.diag-icon { font-size: 22px; flex-shrink: 0; }
+.diag-title { font-weight: 800; font-size: 14px; margin-bottom: 3px; }
+.diag-body { font-size: 13px; color: var(--muted); }
+
+/* ── Scan table ── */
+.scan-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.scan-table th { text-align: left; padding: 10px 14px; color: var(--muted); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.scan-table td { padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 13px; }
+.scan-table tr:last-child td { border-bottom: none; }
+.scan-table tr.latest { background: rgba(123,115,255,0.06); }
+.chip { display: inline-block; padding: 2px 9px; border-radius: 100px; font-size: 11px; font-weight: 800; }
+.chip-red   { background: rgba(255,107,138,0.18); color: #FF6B8A; }
+.chip-yellow{ background: rgba(255,209,102,0.18); color: #FFD166; }
+.chip-green { background: rgba(61,255,163,0.15); color: #3DFFA3; }
+
+/* ── Chart ── */
+.chart-box { border-radius: 20px; padding: 22px; }
+.chart-wrap { height: 200px; position: relative; }
+.chart-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 14px; }
+
+/* ── Rules ── */
+.rule { display: flex; gap: 12px; padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.rule:last-child { border-bottom: none; }
+.rule-num { width: 26px; height: 26px; border-radius: 50%; background: rgba(123,115,255,0.18); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0; }
+.rule-title { font-weight: 800; font-size: 14px; margin-bottom: 2px; }
+.rule-body { font-size: 13px; color: var(--muted); }
+
+/* ── Supplement pills ── */
+.supp { display: flex; align-items: center; gap: 14px; padding: 15px 18px; border-radius: 16px; cursor: pointer; transition: all 0.2s ease; margin-bottom: 8px; user-select: none; }
+.supp:last-child { margin-bottom: 0; }
+.supp:hover { transform: translateX(3px); background: rgba(255,255,255,0.1); }
+.supp.open .supp-detail { display: block; }
+.supp-badge { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; flex-shrink: 0; }
+.supp-name { font-weight: 800; font-size: 14px; }
+.supp-short { font-size: 12px; color: var(--muted); }
+.supp-priority-label { margin-left: auto; font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 100px; flex-shrink: 0; }
+.supp-arrow { font-size: 12px; color: var(--muted); transition: transform 0.2s; flex-shrink: 0; }
+.supp.open .supp-arrow { transform: rotate(90deg); }
+.supp-detail { display: none; font-size: 12px; color: var(--muted); padding: 10px 18px 14px 64px; line-height: 1.6; }
+
+/* ── Target rows ── */
+.target { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.target:last-child { border-bottom: none; }
+.target-name { flex: 1; font-weight: 700; font-size: 14px; }
+.target-from { color: var(--muted); font-size: 13px; }
+.target-arr { color: rgba(255,255,255,0.2); }
+.target-to { font-size: 17px; font-weight: 800; color: var(--green); }
+.target-note { font-size: 11px; color: var(--muted); text-align: right; }
+
+/* ── Weekly schedule grid ── */
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.wday { border-radius: 16px; padding: 14px 8px; text-align: center; cursor: pointer; transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.wday:hover { transform: translateY(-4px); }
+.wday-name { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 8px; }
+.wday-icon { font-size: 22px; margin-bottom: 6px; display: block; }
+.wday-type { font-size: 10px; font-weight: 800; }
+.wday-kcal { font-size: 10px; color: var(--muted); margin-top: 3px; }
+
+.wday-weights { background: rgba(123,115,255,0.12); border: 1px solid rgba(123,115,255,0.3); border-top-color: rgba(160,155,255,0.5); }
+.wday-boulder { background: rgba(61,255,163,0.08); border: 1px solid rgba(61,255,163,0.3); border-top-color: rgba(100,255,180,0.45); }
+.wday-walk    { background: rgba(255,209,102,0.08); border: 1px solid rgba(255,209,102,0.25); border-top-color: rgba(255,220,140,0.4); }
+.wday-rest    { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); opacity: 0.6; }
+
+/* ── Progress bar ── */
+.prog-wrap { background: rgba(255,255,255,0.06); border-radius: 100px; height: 6px; overflow: hidden; margin-top: 8px; }
+.prog-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--accent), var(--cyan)); }
+
+/* ── Floating action button ── */
+.fab {
+  position: fixed; bottom: 28px; right: 28px; z-index: 100;
+  width: 56px; height: 56px; border-radius: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; cursor: pointer; border: none;
+  font-family: inherit;
+  box-shadow: 0 8px 32px rgba(123,115,255,0.45);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.fab:hover { transform: scale(1.1) rotate(-5deg); }
+.fab:active { transform: scale(0.95); }
+
+/* ── Scroll indicator ── */
+.scroll-hint { text-align: center; padding: 16px; font-size: 12px; color: var(--muted); }
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  .g2, .g3 { grid-template-columns: 1fr; }
+  .day-tabs { grid-template-columns: repeat(2, 1fr); }
+  .week { grid-template-columns: repeat(4, 1fr); }
+  .scan-table { font-size: 11px; }
+  .scan-table th, .scan-table td { padding: 8px 6px; }
+  .kcal-number { font-size: 52px; }
+}
+
+/* ── Transitions ── */
+.fade-slot { transition: opacity 0.2s ease, transform 0.2s ease; }
+.fade-slot.fading { opacity: 0; transform: translateY(6px); }
 </style>
 </head>
 <body>
 
-<!-- ── HERO ── -->
-<div class="hero">
-  <div class="hero-inner">
-    <div class="hero-tag">Dugong Inc. · Cut Program 2026</div>
-    <h1>Peeranut's<br><span>Fat Cut Protocol</span></h1>
-    <p class="hero-sub">Based on 5 Evolt 360 body scans · May 2025 – June 2026 · Goal: 10–11% body fat without losing muscle</p>
-    <div class="hero-stats">
-      <div class="hero-stat">
-        <div class="hero-stat-label">Current BF%</div>
-        <div class="hero-stat-value bad">15.5%</div>
-      </div>
-      <div class="hero-stat">
-        <div class="hero-stat-label">Target BF%</div>
-        <div class="hero-stat-value good">10–11%</div>
-      </div>
-      <div class="hero-stat">
-        <div class="hero-stat-label">Fat to Lose</div>
-        <div class="hero-stat-value ok">~3 kg</div>
-      </div>
-      <div class="hero-stat">
-        <div class="hero-stat-label">Timeline</div>
-        <div class="hero-stat-value ok">14–16 wks</div>
-      </div>
-      <div class="hero-stat">
-        <div class="hero-stat-label">Muscle Mass</div>
-        <div class="hero-stat-value good">29.6 kg ✓</div>
-      </div>
-    </div>
-  </div>
+<!-- Background orbs -->
+<div class="orb-layer">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
 </div>
 
-<div class="main">
+<div class="page">
 
-  <!-- ── DIAGNOSIS ── -->
-  <div class="section">
-    <div class="section-title">Vera · Data Analysis</div>
-    <div class="section-heading">What's actually happening</div>
-    <div class="diagnosis-box">
-      <h3>The Real Problem</h3>
-      <div class="diagnosis-item">
-        <div class="diagnosis-icon">📈</div>
-        <div class="diagnosis-text">
-          <strong>You gained 3.9 kg — but 3.5 kg of it was fat</strong>
-          <span>Over 13 months your weight rose from 58.8 → 62.7 kg. Fat mass went 6.2 → 9.7 kg (+3.5 kg). Muscle barely moved: 29.5 → 29.6 kg.</span>
-        </div>
+  <!-- ── HERO ── -->
+  <div class="hero">
+    <div class="hero-badge glass">
+      <span>🏔️</span> Dugong Inc. · Cut Program 2026
+    </div>
+    <h1>Peeranut's<br><span class="grad">Cut Protocol</span></h1>
+    <p class="hero-sub">5 Evolt 360 body scans · May 2025 – Jun 2026 · Goal: drop to 10–11% body fat, keep every gram of muscle</p>
+    <div class="hero-pills">
+      <div class="stat-pill glass">
+        <div><div class="stat-pill-label">Current BF%</div><div class="stat-pill-value" style="color:#FF6B8A">15.5%</div></div>
       </div>
-      <div class="diagnosis-item">
-        <div class="diagnosis-icon">🍽️</div>
-        <div class="diagnosis-text">
-          <strong>This is a nutrition problem, not a training problem</strong>
-          <span>Your TEE is ~2,330 kcal. Eating above that consistently stores energy as fat because 4 sessions/week isn't enough volume to convert a large surplus into muscle at this stage of training.</span>
-        </div>
+      <div class="stat-pill glass">
+        <div><div class="stat-pill-label">Target</div><div class="stat-pill-value" style="color:#3DFFA3">10–11%</div></div>
       </div>
-      <div class="diagnosis-item">
-        <div class="diagnosis-icon">💪</div>
-        <div class="diagnosis-text">
-          <strong>Your training is working — don't change it</strong>
-          <span>Weights 2x + bouldering 2x is maintaining your skeletal muscle perfectly. The fix is eating at a slight deficit, not training more aggressively.</span>
-        </div>
+      <div class="stat-pill glass">
+        <div><div class="stat-pill-label">Fat to Lose</div><div class="stat-pill-value" style="color:#FFD166">~3 kg</div></div>
       </div>
-      <div class="diagnosis-item">
-        <div class="diagnosis-icon">⚠️</div>
-        <div class="diagnosis-text">
-          <strong>Visceral fat is creeping up</strong>
-          <span>Visceral fat level went from 2 (Optimal) → 6 (Balanced). Not dangerous, but it's the early warning sign. Cutting now is exactly right timing.</span>
-        </div>
+      <div class="stat-pill glass">
+        <div><div class="stat-pill-label">Muscle Mass</div><div class="stat-pill-value" style="color:#3DFFA3">29.6 kg ✓</div></div>
+      </div>
+      <div class="stat-pill glass">
+        <div><div class="stat-pill-label">Timeline</div><div class="stat-pill-value" style="color:#3DD9FF">14–16 wks</div></div>
       </div>
     </div>
   </div>
 
-  <!-- ── SCAN HISTORY ── -->
-  <div class="section">
-    <div class="section-title">Vera · Body Scan Timeline</div>
-    <div class="section-heading">5 scans · 13 months of data</div>
-    <div class="card" style="padding: 0; overflow: hidden;">
-      <table class="scan-table">
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Weight</th>
-            <th>Body Fat %</th>
-            <th>Fat Mass</th>
-            <th>Muscle (SMM)</th>
-            <th>Visceral</th>
-            <th>BWI</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>May 27 '25</td>
-            <td>58.8 kg</td>
-            <td><span class="pill good">10.5%</span></td>
-            <td>6.2 kg</td>
-            <td>29.5 kg</td>
-            <td>Lv 2</td>
-            <td>9.5/10</td>
-          </tr>
-          <tr>
-            <td>Jul 3 '25</td>
-            <td>57.6 kg</td>
-            <td><span class="pill good">11.1%</span></td>
-            <td>6.4 kg</td>
-            <td>28.7 kg</td>
-            <td>Lv 3</td>
-            <td>8.4/10</td>
-          </tr>
-          <tr>
-            <td>Sep 2 '25</td>
-            <td>59.6 kg</td>
-            <td><span class="pill ok">13.3%</span></td>
-            <td>7.9 kg</td>
-            <td>28.9 kg</td>
-            <td>Lv 5</td>
-            <td>8.4/10</td>
-          </tr>
-          <tr>
-            <td>Oct 21 '25</td>
-            <td>59.6 kg</td>
-            <td><span class="pill ok">12.6%</span></td>
-            <td>7.5 kg</td>
-            <td>29.2 kg</td>
-            <td>Lv 4</td>
-            <td>8.4/10</td>
-          </tr>
-          <tr class="latest">
-            <td><strong>Jun 18 '26</strong></td>
-            <td><strong>62.7 kg</strong></td>
-            <td><span class="pill bad">15.5%</span></td>
-            <td><strong>9.7 kg</strong></td>
-            <td><strong>29.6 kg</strong></td>
-            <td>Lv 6</td>
-            <td>7.9/10</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+  <div class="main">
 
-    <!-- Charts -->
-    <div class="card-grid cols-2" style="margin-top: 12px;">
-      <div class="card">
-        <p style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:14px;">Body Fat %</p>
-        <div class="chart-wrap"><canvas id="bfChart"></canvas></div>
-      </div>
-      <div class="card">
-        <p style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:14px;">Skeletal Muscle Mass (kg)</p>
-        <div class="chart-wrap"><canvas id="smmChart"></canvas></div>
-      </div>
-    </div>
-  </div>
+    <!-- ── DAY SELECTOR ── -->
+    <div class="sec">
+      <div class="sec-tag">Interactive · Tap a day type</div>
+      <div class="sec-head">What's your target today?</div>
 
-  <!-- ── CUT PROTOCOL ── -->
-  <div class="section">
-    <div class="section-title">Josh + Dot · Nutrition Protocol</div>
-    <div class="section-heading">The Cut — evidence-based</div>
+      <div class="day-selector-wrap glass">
+        <!-- Tabs -->
+        <div class="day-tabs">
+          <button class="day-tab active" data-type="weights" onclick="selectDay('weights')">
+            <span class="tab-emoji">🏋️</span>
+            <span class="tab-name">Weights</span>
+            <span class="tab-kcal" id="tab-kcal-weights">2,300</span>
+            <span style="font-size:10px;color:var(--muted);">kcal</span>
+          </button>
+          <button class="day-tab" data-type="boulder" onclick="selectDay('boulder')">
+            <span class="tab-emoji">🧗</span>
+            <span class="tab-name">Boulder</span>
+            <span class="tab-kcal" id="tab-kcal-boulder">2,200</span>
+            <span style="font-size:10px;color:var(--muted);">kcal</span>
+          </button>
+          <button class="day-tab" data-type="walk" onclick="selectDay('walk')">
+            <span class="tab-emoji">🚶</span>
+            <span class="tab-name">Walk</span>
+            <span class="tab-kcal" id="tab-kcal-walk">2,050</span>
+            <span style="font-size:10px;color:var(--muted);">kcal</span>
+          </button>
+          <button class="day-tab" data-type="rest" onclick="selectDay('rest')">
+            <span class="tab-emoji">😴</span>
+            <span class="tab-name">Rest</span>
+            <span class="tab-kcal" id="tab-kcal-rest">1,900</span>
+            <span style="font-size:10px;color:var(--muted);">kcal</span>
+          </button>
+        </div>
 
-    <div class="card" style="margin-bottom:12px; background: linear-gradient(135deg, rgba(108,99,255,0.08), rgba(108,99,255,0.03)); border-color: rgba(108,99,255,0.2);">
-      <p style="font-size:13px; color:var(--muted); margin-bottom:8px;">Daily Calorie Target</p>
-      <p style="font-size:42px; font-weight:800; letter-spacing:-0.02em;">2,100 – 2,250 <span style="font-size:18px;font-weight:600;color:var(--muted);">kcal</span></p>
-      <p style="font-size:13px; color:var(--muted); margin-top:6px;">~200–250 kcal deficit from TEE (2,331 kcal). Small deficit = fat loss without muscle breakdown.</p>
-    </div>
+        <!-- Calorie display -->
+        <div class="calorie-display glass fade-slot" id="kcal-display">
+          <div class="kcal-label" id="day-label">Weights Day — Higher carbs, fuel the lift</div>
+          <div class="kcal-main">
+            <div class="kcal-number" id="kcal-number" style="color:#A78BFA">2,300</div>
+            <div class="kcal-unit">kcal</div>
+          </div>
 
-    <div class="protocol-grid">
-      <div class="macro-card">
-        <div class="macro-label">Protein</div>
-        <div class="macro-amount" style="color:var(--accent);">200g</div>
-        <div class="macro-kcal">800 kcal · 30%</div>
-        <div class="macro-bar"><div class="macro-fill" style="width:30%;background:var(--accent);"></div></div>
-        <p style="font-size:12px;color:var(--muted);margin-top:10px;">~3.2g/kg LBM. This is the muscle-sparing lever. Non-negotiable during a cut. Prioritize over everything.</p>
-      </div>
-      <div class="macro-card">
-        <div class="macro-label">Carbohydrates</div>
-        <div class="macro-amount" style="color:var(--yellow);">210g</div>
-        <div class="macro-kcal">840 kcal · 38%</div>
-        <div class="macro-bar"><div class="macro-fill" style="width:38%;background:var(--yellow);"></div></div>
-        <p style="font-size:12px;color:var(--muted);margin-top:10px;">Time carbs around training: 50–80g pre-workout, 50–60g post. Cuts on rest days to 150g.</p>
-      </div>
-      <div class="macro-card">
-        <div class="macro-label">Fat</div>
-        <div class="macro-amount" style="color:var(--green);">60g</div>
-        <div class="macro-kcal">540 kcal · 24%</div>
-        <div class="macro-bar"><div class="macro-fill" style="width:24%;background:var(--green);"></div></div>
-        <p style="font-size:12px;color:var(--muted);margin-top:10px;">Don't go below 50g/day — testosterone and hormone production depend on dietary fat. Prioritize omega-3.</p>
-      </div>
-      <div class="macro-card">
-        <div class="macro-label">Total</div>
-        <div class="macro-amount">2,180</div>
-        <div class="macro-kcal">kcal per day</div>
-        <div class="macro-bar" style="background:transparent;display:flex;gap:2px;margin-top:12px;">
-          <div style="height:4px;border-radius:2px;flex:3;background:var(--accent);"></div>
-          <div style="height:4px;border-radius:2px;flex:3.8;background:var(--yellow);"></div>
-          <div style="height:4px;border-radius:2px;flex:2.4;background:var(--green);"></div>
+          <div class="macro-bars" id="macro-bars">
+            <div class="mbar-row">
+              <div class="mbar-label">Protein</div>
+              <div class="mbar-track"><div class="mbar-fill" id="bar-protein" style="width:37%;background:linear-gradient(90deg,#A78BFA,#7B73FF)"></div></div>
+              <div class="mbar-value" id="val-protein" style="color:#A78BFA">200g</div>
+            </div>
+            <div class="mbar-row">
+              <div class="mbar-label">Carbs</div>
+              <div class="mbar-track"><div class="mbar-fill" id="bar-carbs" style="width:44%;background:linear-gradient(90deg,#FFD166,#FF9F43)"></div></div>
+              <div class="mbar-value" id="val-carbs" style="color:#FFD166">240g</div>
+            </div>
+            <div class="mbar-row">
+              <div class="mbar-label">Fat</div>
+              <div class="mbar-track"><div class="mbar-fill" id="bar-fat" style="width:27%;background:linear-gradient(90deg,#3DFFA3,#3DD9FF)"></div></div>
+              <div class="mbar-value" id="val-fat" style="color:#3DFFA3">65g</div>
+            </div>
+          </div>
         </div>
-        <p style="font-size:12px;color:var(--muted);margin-top:10px;">Adjust ±100 kcal every 2 weeks based on scale trend. If losing >0.5 kg/week, add 100 kcal.</p>
-      </div>
-    </div>
-  </div>
 
-  <!-- ── NUTRITION RULES ── -->
-  <div class="section">
-    <div class="section-title">Josh · Nutrition Science</div>
-    <div class="section-heading">Rules for fat loss with muscle preservation</div>
-    <div class="card">
-      <div class="rule-item">
-        <div class="rule-num">1</div>
-        <div class="rule-text">
-          <strong>Protein is non-negotiable</strong>
-          <span>200g/day protects muscle during calorie restriction. ISSN 2017 data shows ≥2.3g/kg LBM during cuts prevents lean mass loss. Split across 4–5 meals (40–50g each).</span>
-        </div>
-      </div>
-      <div class="rule-item">
-        <div class="rule-num">2</div>
-        <div class="rule-text">
-          <strong>Eat more on training days, less on rest days</strong>
-          <span>Training day: 2,200–2,300 kcal. Rest day: 1,900–2,000 kcal. Keeps weekly deficit the same but fuels performance and recovery when it matters.</span>
-        </div>
-      </div>
-      <div class="rule-item">
-        <div class="rule-num">3</div>
-        <div class="rule-text">
-          <strong>Never skip pre-bouldering carbs</strong>
-          <span>Bouldering requires explosive power and grip endurance — glycogen is the fuel. 50–70g of carbs 90 min before a session prevents strength drop during your cut.</span>
-        </div>
-      </div>
-      <div class="rule-item">
-        <div class="rule-num">4</div>
-        <div class="rule-text">
-          <strong>Post-workout protein within 2 hours</strong>
-          <span>40–50g protein immediately post-session maximizes muscle protein synthesis. Whey absorbs faster than whole food — use it here.</span>
-        </div>
-      </div>
-      <div class="rule-item">
-        <div class="rule-num">5</div>
-        <div class="rule-text">
-          <strong>Rate of loss: 0.2–0.5 kg/week maximum</strong>
-          <span>Faster than 0.5 kg/week at your lean mass level risks catabolizing muscle. Aim for 0.25–0.35 kg/week — slow and controlled. Target 3 kg fat loss over 12–14 weeks.</span>
-        </div>
-      </div>
-      <div class="rule-item">
-        <div class="rule-num">6</div>
-        <div class="rule-text">
-          <strong>Sleep 7–8 hours. Non-negotiable during a cut.</strong>
-          <span>Sleep deprivation raises cortisol (muscle breakdown) and ghrelin (hunger). Poor sleep will make you eat more and catabolize more. This is recovery infrastructure.</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ── TRAINING ── -->
-  <div class="section">
-    <div class="section-title">Josh · Training Protocol</div>
-    <div class="section-heading">What to keep, what to adjust</div>
-
-    <div class="card-grid cols-2" style="margin-bottom:12px;">
-      <div class="card" style="border-color:rgba(108,99,255,0.3);">
-        <p style="color:var(--accent);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px;">🏋️ Weight Training · 2x/week</p>
-        <div class="rule-item" style="padding:8px 0;">
-          <div class="rule-num" style="background:rgba(108,99,255,0.15);color:var(--accent);">✓</div>
-          <div class="rule-text"><strong>Keep same weight on the bar</strong><span>Do NOT reduce load during cut. Strength maintenance = muscle maintenance. If you can't hit reps, rest longer — don't drop weight.</span></div>
-        </div>
-        <div class="rule-item" style="padding:8px 0;">
-          <div class="rule-num" style="background:rgba(108,99,255,0.15);color:var(--accent);">✓</div>
-          <div class="rule-text"><strong>Prioritize compounds</strong><span>Squat, deadlift, bench, rows, overhead press. Compounds signal muscle retention. Reduce isolation volume if energy is low.</span></div>
-        </div>
-        <div class="rule-item" style="padding:8px 0;border:none;">
-          <div class="rule-num" style="background:rgba(108,99,255,0.15);color:var(--accent);">✓</div>
-          <div class="rule-text"><strong>3–5 sets, 5–8 reps</strong><span>Strength-rep range preserves neuromuscular signal during deficit. Avoid high-rep burnout sets that accelerate fatigue.</span></div>
-        </div>
-      </div>
-      <div class="card" style="border-color:rgba(61,214,140,0.3);">
-        <p style="color:var(--green);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px;">🧗 Bouldering · 2x/week</p>
-        <div class="rule-item" style="padding:8px 0;">
-          <div class="rule-num" style="background:rgba(61,214,140,0.12);color:var(--green);">✓</div>
-          <div class="rule-text"><strong>Keep intensity, not just volume</strong><span>Project your hardest grade — don't just volume-climb easy problems. Hard efforts stimulate pulling muscles (lats, biceps, forearms).</span></div>
-        </div>
-        <div class="rule-item" style="padding:8px 0;">
-          <div class="rule-num" style="background:rgba(61,214,140,0.12);color:var(--green);">✓</div>
-          <div class="rule-text"><strong>Excellent cardio substitute</strong><span>A 90-min bouldering session burns 400–700 kcal and improves grip endurance. You don't need added cardio — this IS your cardio.</span></div>
-        </div>
-        <div class="rule-item" style="padding:8px 0;border:none;">
-          <div class="rule-num" style="background:rgba(61,214,140,0.12);color:var(--green);">✓</div>
-          <div class="rule-text"><strong>Fuel sessions properly</strong><span>Bouldering is glycolytic — fast ATP demand. Always eat carbs before. Being in deficit doesn't mean starving before climbing.</span></div>
+        <!-- Tip -->
+        <div class="day-tip glass fade-slot" id="day-tip">
+          <span class="day-tip-icon">⚡</span>
+          <span id="tip-text">Load 50–70g carbs 90 min before lifting. 40–50g protein post-workout within 2 hours. Don't skip creatine.</span>
         </div>
       </div>
     </div>
 
-    <!-- Weekly Schedule -->
-    <div class="card">
-      <p style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:16px;">Recommended Weekly Schedule</p>
-      <div class="week-grid">
-        <div class="day-card active">
-          <div class="day-name">Mon</div>
-          <span class="day-icon">🏋️</span>
-          <div class="day-type" style="color:var(--accent);">Weights</div>
+    <!-- ── WEEKLY OVERVIEW ── -->
+    <div class="sec">
+      <div class="sec-tag">Weekly Schedule</div>
+      <div class="sec-head">Every day has a plan</div>
+      <div class="week">
+        <div class="wday wday-weights" onclick="selectDay('weights');document.querySelector('.day-selector-wrap').scrollIntoView({behavior:'smooth'})">
+          <div class="wday-name">Mon</div>
+          <span class="wday-icon">🏋️</span>
+          <div class="wday-type" style="color:#A78BFA">Weights</div>
+          <div class="wday-kcal">2,300</div>
         </div>
-        <div class="day-card boulder">
-          <div class="day-name">Tue</div>
-          <span class="day-icon">🧗</span>
-          <div class="day-type" style="color:var(--green);">Boulder</div>
+        <div class="wday wday-boulder" onclick="selectDay('boulder');document.querySelector('.day-selector-wrap').scrollIntoView({behavior:'smooth'})">
+          <div class="wday-name">Tue</div>
+          <span class="wday-icon">🧗</span>
+          <div class="wday-type" style="color:#3DFFA3">Boulder</div>
+          <div class="wday-kcal">2,200</div>
         </div>
-        <div class="day-card rest">
-          <div class="day-name">Wed</div>
-          <span class="day-icon">😴</span>
-          <div class="day-type">Rest</div>
+        <div class="wday wday-rest" onclick="selectDay('rest');document.querySelector('.day-selector-wrap').scrollIntoView({behavior:'smooth'})">
+          <div class="wday-name">Wed</div>
+          <span class="wday-icon">😴</span>
+          <div class="wday-type">Rest</div>
+          <div class="wday-kcal">1,900</div>
         </div>
-        <div class="day-card active">
-          <div class="day-name">Thu</div>
-          <span class="day-icon">🏋️</span>
-          <div class="day-type" style="color:var(--accent);">Weights</div>
+        <div class="wday wday-weights" onclick="selectDay('weights');document.querySelector('.day-selector-wrap').scrollIntoView({behavior:'smooth'})">
+          <div class="wday-name">Thu</div>
+          <span class="wday-icon">🏋️</span>
+          <div class="wday-type" style="color:#A78BFA">Weights</div>
+          <div class="wday-kcal">2,300</div>
         </div>
-        <div class="day-card boulder">
-          <div class="day-name">Fri</div>
-          <span class="day-icon">🧗</span>
-          <div class="day-type" style="color:var(--green);">Boulder</div>
+        <div class="wday wday-boulder" onclick="selectDay('boulder');document.querySelector('.day-selector-wrap').scrollIntoView({behavior:'smooth'})">
+          <div class="wday-name">Fri</div>
+          <span class="wday-icon">🧗</span>
+          <div class="wday-type" style="color:#3DFFA3">Boulder</div>
+          <div class="wday-kcal">2,200</div>
         </div>
-        <div class="day-card cardio">
-          <div class="day-name">Sat</div>
-          <span class="day-icon">🚶</span>
-          <div class="day-type" style="color:var(--yellow);">Walk 45m</div>
+        <div class="wday wday-walk" onclick="selectDay('walk');document.querySelector('.day-selector-wrap').scrollIntoView({behavior:'smooth'})">
+          <div class="wday-name">Sat</div>
+          <span class="wday-icon">🚶</span>
+          <div class="wday-type" style="color:#FFD166">Walk</div>
+          <div class="wday-kcal">2,050</div>
         </div>
-        <div class="day-card rest">
-          <div class="day-name">Sun</div>
-          <span class="day-icon">😴</span>
-          <div class="day-type">Rest</div>
+        <div class="wday wday-rest" onclick="selectDay('rest');document.querySelector('.day-selector-wrap').scrollIntoView({behavior:'smooth'})">
+          <div class="wday-name">Sun</div>
+          <span class="wday-icon">😴</span>
+          <div class="wday-type">Rest</div>
+          <div class="wday-kcal">1,900</div>
         </div>
       </div>
-      <p style="font-size:12px;color:var(--muted);margin-top:14px;">Saturday walk is optional low-intensity activity — 10,000 steps or 45 min easy walk adds ~300 kcal burn without stressing the CNS. Skip if legs are sore from Friday bouldering.</p>
+      <p style="font-size:12px;color:var(--muted);margin-top:12px;text-align:center;">Tap any day to see its calorie target above ↑ · Weekly avg: ~2,121 kcal · ~210 kcal deficit/day</p>
     </div>
-  </div>
 
-  <!-- ── SUPPLEMENTS ── -->
-  <div class="section">
-    <div class="section-title">Stack · Priority Order</div>
-    <div class="section-heading">What to take, when</div>
-    <div class="supp-list">
-      <div class="supp-item">
-        <div class="supp-priority p1">1</div>
-        <div>
-          <div class="supp-name">Whey Protein</div>
-          <div class="supp-dose">40–50g post-workout · Fill remaining protein gap daily · Goal: hit 200g/day total</div>
+    <!-- ── DIAGNOSIS ── -->
+    <div class="sec">
+      <div class="sec-tag">Vera · Data Analysis</div>
+      <div class="sec-head">What's actually happening</div>
+      <div class="gcard glass">
+        <div class="diag-item">
+          <div class="diag-icon">📈</div>
+          <div>
+            <div class="diag-title">You gained 3.9 kg — but 3.5 kg was fat</div>
+            <div class="diag-body">Weight rose 58.8 → 62.7 kg. Fat mass: 6.2 → 9.7 kg (+3.5 kg). Skeletal muscle: 29.5 → 29.6 kg. Essentially flat. All the weight gain was fat.</div>
+          </div>
         </div>
-        <div style="margin-left:auto;color:var(--accent);font-size:11px;font-weight:700;">ESSENTIAL</div>
-      </div>
-      <div class="supp-item">
-        <div class="supp-priority p1">2</div>
-        <div>
-          <div class="supp-name">Creatine Monohydrate</div>
-          <div class="supp-dose">5g daily (any time, with food) · Proven to maintain strength and muscle mass during caloric restriction</div>
+        <div class="diag-item">
+          <div class="diag-icon">🍽️</div>
+          <div>
+            <div class="diag-title">Nutrition problem, not a training problem</div>
+            <div class="diag-body">Your TEE is ~2,330 kcal. Eating above that stored the surplus as fat — because at your training level, the body can't convert large surpluses into new muscle.</div>
+          </div>
         </div>
-        <div style="margin-left:auto;color:var(--accent);font-size:11px;font-weight:700;">ESSENTIAL</div>
-      </div>
-      <div class="supp-item">
-        <div class="supp-priority p2">3</div>
-        <div>
-          <div class="supp-name">BCAA (Leucine-rich)</div>
-          <div class="supp-dose">5–10g during bouldering sessions · Anti-catabolic signal during fasted or low-glycogen states</div>
+        <div class="diag-item">
+          <div class="diag-icon">💪</div>
+          <div>
+            <div class="diag-title">Your training is doing its job — keep it</div>
+            <div class="diag-body">Weights 2x + bouldering 2x maintained muscle perfectly over 13 months. Don't change the stimulus. Fix only the nutrition.</div>
+          </div>
         </div>
-        <div style="margin-left:auto;color:var(--green);font-size:11px;font-weight:700;">USEFUL</div>
-      </div>
-      <div class="supp-item">
-        <div class="supp-priority p2">4</div>
-        <div>
-          <div class="supp-name">Omega-3 (Fish Oil)</div>
-          <div class="supp-dose">2–3g EPA+DHA daily · Reduces exercise inflammation, supports joint health during high-frequency climbing</div>
+        <div class="diag-item">
+          <div class="diag-icon">⚠️</div>
+          <div>
+            <div class="diag-title">Visceral fat is creeping from Optimal to Balanced</div>
+            <div class="diag-body">Visceral level: 2 → 6. Not dangerous, but this is the early warning window. Starting the cut now is exactly right timing — before it reaches Level 9+.</div>
+          </div>
         </div>
-        <div style="margin-left:auto;color:var(--green);font-size:11px;font-weight:700;">USEFUL</div>
-      </div>
-      <div class="supp-item">
-        <div class="supp-priority p3">5</div>
-        <div>
-          <div class="supp-name">ZMA (Zinc, Magnesium, B6)</div>
-          <div class="supp-dose">Before bed · Supports sleep quality and testosterone during cut phase · Take on empty stomach</div>
-        </div>
-        <div style="margin-left:auto;color:var(--muted);font-size:11px;font-weight:700;">OPTIONAL</div>
-      </div>
-      <div class="supp-item">
-        <div class="supp-priority p3">6</div>
-        <div>
-          <div class="supp-name">Beta Alanine</div>
-          <div class="supp-dose">3.2g/day · Buffers lactic acid during bouldering — may help sustain volume on hard sessions. Expect tingling (harmless).</div>
-        </div>
-        <div style="margin-left:auto;color:var(--muted);font-size:11px;font-weight:700;">OPTIONAL</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ── TARGETS ── -->
-  <div class="section">
-    <div class="section-title">Vera · Success Targets</div>
-    <div class="section-heading">What good looks like at the next scan</div>
-
-    <div class="card">
-      <div class="target-row">
-        <div class="target-metric">Body Fat %</div>
-        <div class="target-from">15.5%</div>
-        <div class="target-arrow">→</div>
-        <div class="target-to">10–11%</div>
-        <div class="target-timeline">14–16 weeks</div>
-      </div>
-      <div class="target-row">
-        <div class="target-metric">Fat Mass</div>
-        <div class="target-from">9.7 kg</div>
-        <div class="target-arrow">→</div>
-        <div class="target-to">≤6.8 kg</div>
-        <div class="target-timeline">Lose ~3 kg fat</div>
-      </div>
-      <div class="target-row">
-        <div class="target-metric">Skeletal Muscle Mass</div>
-        <div class="target-from">29.6 kg</div>
-        <div class="target-arrow">→</div>
-        <div class="target-to">≥29.5 kg</div>
-        <div class="target-timeline">Hold or grow</div>
-      </div>
-      <div class="target-row">
-        <div class="target-metric">Body Weight</div>
-        <div class="target-from">62.7 kg</div>
-        <div class="target-arrow">→</div>
-        <div class="target-to">~59.5 kg</div>
-        <div class="target-timeline">Drop 3.2 kg</div>
-      </div>
-      <div class="target-row">
-        <div class="target-metric">Visceral Fat Level</div>
-        <div class="target-from">Level 6</div>
-        <div class="target-arrow">→</div>
-        <div class="target-to">≤Level 3</div>
-        <div class="target-timeline">Optimal range</div>
-      </div>
-      <div class="target-row">
-        <div class="target-metric">BWI Score</div>
-        <div class="target-from">7.9/10</div>
-        <div class="target-arrow">→</div>
-        <div class="target-to">≥9.0/10</div>
-        <div class="target-timeline">Athletic rating</div>
       </div>
     </div>
 
-    <div class="card" style="margin-top:12px;background:rgba(61,214,140,0.05);border-color:rgba(61,214,140,0.2);">
-      <p style="font-weight:800;color:var(--green);margin-bottom:8px;">Check-in Protocol</p>
-      <p style="font-size:13px;color:var(--muted);">Scan every <strong style="color:var(--text);">6–8 weeks</strong> (same conditions: morning, fasted, same gym). Track weekly weight on same day/time. If scale drops more than 0.5 kg/week for 2 consecutive weeks — eat 150 kcal more. If scale hasn't moved in 3 weeks — cut 100 kcal from carbs.</p>
-    </div>
-  </div>
+    <!-- ── SCAN TIMELINE ── -->
+    <div class="sec">
+      <div class="sec-tag">Vera · Body Scan Timeline</div>
+      <div class="sec-head">5 scans · 13 months</div>
+      <div class="gcard glass" style="padding:0;overflow:hidden;border-radius:20px;">
+        <table class="scan-table">
+          <thead>
+            <tr>
+              <th>Date</th><th>Weight</th><th>Body Fat%</th><th>Fat kg</th><th>Muscle (SMM)</th><th>Visceral</th><th>BWI</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>May '25</td><td>58.8</td><td><span class="chip chip-green">10.5%</span></td><td>6.2</td><td>29.5 kg</td><td>Lv 2</td><td>9.5</td>
+            </tr>
+            <tr>
+              <td>Jul '25</td><td>57.6</td><td><span class="chip chip-green">11.1%</span></td><td>6.4</td><td>28.7 kg</td><td>Lv 3</td><td>8.4</td>
+            </tr>
+            <tr>
+              <td>Sep '25</td><td>59.6</td><td><span class="chip chip-yellow">13.3%</span></td><td>7.9</td><td>28.9 kg</td><td>Lv 5</td><td>8.4</td>
+            </tr>
+            <tr>
+              <td>Oct '25</td><td>59.6</td><td><span class="chip chip-yellow">12.6%</span></td><td>7.5</td><td>29.2 kg</td><td>Lv 4</td><td>8.4</td>
+            </tr>
+            <tr class="latest">
+              <td><strong>Jun '26</strong></td><td><strong>62.7</strong></td><td><span class="chip chip-red">15.5%</span></td><td><strong>9.7</strong></td><td><strong>29.6 kg</strong></td><td>Lv 6</td><td>7.9</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
+      <div class="g2" style="margin-top:12px;">
+        <div class="chart-box glass">
+          <div class="chart-label">Body Fat % Trend</div>
+          <div class="chart-wrap"><canvas id="bfChart"></canvas></div>
+        </div>
+        <div class="chart-box glass">
+          <div class="chart-label">Skeletal Muscle (kg)</div>
+          <div class="chart-wrap"><canvas id="smmChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── NUTRITION RULES ── -->
+    <div class="sec">
+      <div class="sec-tag">Josh · Nutrition Science</div>
+      <div class="sec-head">The six rules of a lean cut</div>
+      <div class="gcard glass">
+        <div class="rule">
+          <div class="rule-num">1</div>
+          <div><div class="rule-title">200g protein daily — non-negotiable</div><div class="rule-body">ISSN 2017 evidence: ≥2.3g/kg LBM prevents muscle loss during restriction. Spread over 4–5 meals (40–50g each). Whey post-workout, casein before bed.</div></div>
+        </div>
+        <div class="rule">
+          <div class="rule-num">2</div>
+          <div><div class="rule-title">Cycle carbs around training</div><div class="rule-body">Higher carbs on weights/boulder days (215–240g), lower on rest days (145g). Same weekly deficit, better performance and recovery when it counts.</div></div>
+        </div>
+        <div class="rule">
+          <div class="rule-num">3</div>
+          <div><div class="rule-title">Never skip pre-bouldering carbs</div><div class="rule-body">Bouldering is glycolytic — pure explosive power. 60–70g carbs 90 min before a session prevents grade drop. Being in a deficit doesn't mean starving before climbing.</div></div>
+        </div>
+        <div class="rule">
+          <div class="rule-num">4</div>
+          <div><div class="rule-title">Rate of loss: 0.25–0.35 kg/week maximum</div><div class="rule-body">Faster than 0.5 kg/week at 62.7 kg risks catabolizing muscle. Slow controlled cut over 14–16 weeks loses fat, not performance.</div></div>
+        </div>
+        <div class="rule">
+          <div class="rule-num">5</div>
+          <div><div class="rule-title">Never go below 50g dietary fat</div><div class="rule-body">Testosterone and hormonal health depend on dietary fat. Dropping below 50g/day on a cut tanks recovery and sex hormone production. Fat stays at 60–70g.</div></div>
+        </div>
+        <div class="rule">
+          <div class="rule-num">6</div>
+          <div><div class="rule-title">Sleep 7–8 hours — it's infrastructure</div><div class="rule-body">Sleep deprivation raises cortisol (catabolizes muscle) and ghrelin (hunger). One bad sleep week can erase a good nutrition week. Non-negotiable.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TRAINING ── -->
+    <div class="sec">
+      <div class="sec-tag">Training Protocol</div>
+      <div class="sec-head">Keep everything. Adjust nothing.</div>
+      <div class="g2">
+        <div class="gcard glass" style="border-top-color:rgba(160,155,255,0.5);">
+          <div style="font-size:11px;font-weight:800;color:#A78BFA;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:14px;">🏋️ Weights · 2×/week</div>
+          <div class="rule" style="padding:10px 0;">
+            <div class="rule-num" style="background:rgba(123,115,255,0.18);color:#A78BFA">✓</div>
+            <div><div class="rule-title">Keep same weight on bar</div><div class="rule-body">Strength maintenance = muscle signal. Don't reduce load because you're in deficit.</div></div>
+          </div>
+          <div class="rule" style="padding:10px 0;">
+            <div class="rule-num" style="background:rgba(123,115,255,0.18);color:#A78BFA">✓</div>
+            <div><div class="rule-title">Prioritize compounds</div><div class="rule-body">Squat, deadlift, bench, rows, OHP. If energy is low, cut isolation sets — never compounds.</div></div>
+          </div>
+          <div class="rule" style="padding:10px 0;border:none;">
+            <div class="rule-num" style="background:rgba(123,115,255,0.18);color:#A78BFA">✓</div>
+            <div><div class="rule-title">3–5 sets, 5–8 reps</div><div class="rule-body">Strength rep range preserves neuromuscular pattern during cut. Avoid burnout sets.</div></div>
+          </div>
+        </div>
+        <div class="gcard glass" style="border-top-color:rgba(61,255,163,0.5);">
+          <div style="font-size:11px;font-weight:800;color:#3DFFA3;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:14px;">🧗 Bouldering · 2×/week</div>
+          <div class="rule" style="padding:10px 0;">
+            <div class="rule-num" style="background:rgba(61,255,163,0.12);color:#3DFFA3">✓</div>
+            <div><div class="rule-title">Keep projecting hard grades</div><div class="rule-body">Don't devolve into easy volume climbing. Hard projects stimulate lats, biceps, forearms.</div></div>
+          </div>
+          <div class="rule" style="padding:10px 0;">
+            <div class="rule-num" style="background:rgba(61,255,163,0.12);color:#3DFFA3">✓</div>
+            <div><div class="rule-title">This IS your cardio</div><div class="rule-body">90 min bouldering = 400–600 kcal burn + grip endurance. No need to add cardio days.</div></div>
+          </div>
+          <div class="rule" style="padding:10px 0;border:none;">
+            <div class="rule-num" style="background:rgba(61,255,163,0.12);color:#3DFFA3">✓</div>
+            <div><div class="rule-title">Always fuel before sessions</div><div class="rule-body">Bouldering demands glycogen. 60g carbs 90 min before — always, even on cut days.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SUPPLEMENTS ── -->
+    <div class="sec">
+      <div class="sec-tag">Stack · Tap to expand</div>
+      <div class="sec-head">What to take, what to skip</div>
+      <div class="gcard glass">
+        <div class="supp glass-light" onclick="toggleSupp(this)">
+          <div class="supp-badge" style="background:rgba(123,115,255,0.2);color:#A78BFA">1</div>
+          <div><div class="supp-name">Whey Protein</div><div class="supp-short">40–50g post-workout to hit 200g/day total</div></div>
+          <span class="supp-priority-label" style="background:rgba(123,115,255,0.2);color:#A78BFA">ESSENTIAL</span>
+          <span class="supp-arrow">▶</span>
+        </div>
+        <div class="supp-detail" style="display:none">Post-workout window (within 2 hours) is critical. Whey absorbs faster than whole food. Use it here. For other meals, whole-food protein sources are fine. Target 40–50g per dose. Casein protein before bed is a great addition (slow-release = overnight MPS).</div>
+
+        <div class="supp glass-light" onclick="toggleSupp(this)">
+          <div class="supp-badge" style="background:rgba(123,115,255,0.2);color:#A78BFA">2</div>
+          <div><div class="supp-name">Creatine Monohydrate</div><div class="supp-short">5g daily — proven muscle-sparing during cut</div></div>
+          <span class="supp-priority-label" style="background:rgba(123,115,255,0.2);color:#A78BFA">ESSENTIAL</span>
+          <span class="supp-arrow">▶</span>
+        </div>
+        <div class="supp-detail" style="display:none">Take 5g every day — timing doesn't matter much, just be consistent. Meta-analyses consistently show creatine preserves muscle and strength during caloric restriction. Cheap, safe, no cycling needed. Take it forever.</div>
+
+        <div class="supp glass-light" onclick="toggleSupp(this)">
+          <div class="supp-badge" style="background:rgba(61,255,163,0.12);color:#3DFFA3">3</div>
+          <div><div class="supp-name">BCAA (Leucine-rich)</div><div class="supp-short">5–10g during bouldering sessions</div></div>
+          <span class="supp-priority-label" style="background:rgba(61,255,163,0.12);color:#3DFFA3">USEFUL</span>
+          <span class="supp-arrow">▶</span>
+        </div>
+        <div class="supp-detail" style="display:none">Sip BCAAs during long bouldering sessions (90+ min). When glycogen gets low late in a session, BCAAs provide an anti-catabolic signal. Less critical if you eat protein 2h before — but useful for extended sessions. Look for 2:1:1 leucine:isoleucine:valine ratio.</div>
+
+        <div class="supp glass-light" onclick="toggleSupp(this)">
+          <div class="supp-badge" style="background:rgba(61,255,163,0.12);color:#3DFFA3">4</div>
+          <div><div class="supp-name">Omega-3 (Fish Oil)</div><div class="supp-short">2–3g EPA+DHA daily for joint + recovery</div></div>
+          <span class="supp-priority-label" style="background:rgba(61,255,163,0.12);color:#3DFFA3">USEFUL</span>
+          <span class="supp-arrow">▶</span>
+        </div>
+        <div class="supp-detail" style="display:none">Bouldering puts high stress on finger joints, tendons, and elbows. Omega-3 reduces systemic inflammation and supports tendon repair. Take 2–3g EPA+DHA with food (not on empty stomach — nausea). Also supports mood during a calorie deficit.</div>
+
+        <div class="supp glass-light" onclick="toggleSupp(this)">
+          <div class="supp-badge" style="background:rgba(255,255,255,0.06);color:var(--muted)">5</div>
+          <div><div class="supp-name">ZMA (Zinc, Magnesium, B6)</div><div class="supp-short">Before bed — sleep quality + testosterone support</div></div>
+          <span class="supp-priority-label" style="background:rgba(255,255,255,0.06);color:var(--muted)">OPTIONAL</span>
+          <span class="supp-arrow">▶</span>
+        </div>
+        <div class="supp-detail" style="display:none">Calorie restriction can drop zinc and magnesium levels, which suppresses sleep quality and testosterone. ZMA before bed on empty stomach addresses this. Don't take with calcium (blocks zinc absorption). Real benefit if you sleep poorly during cut.</div>
+
+        <div class="supp glass-light" onclick="toggleSupp(this)">
+          <div class="supp-badge" style="background:rgba(255,255,255,0.06);color:var(--muted)">6</div>
+          <div><div class="supp-name">Beta Alanine</div><div class="supp-short">3.2g/day — lactic acid buffer for bouldering</div></div>
+          <span class="supp-priority-label" style="background:rgba(255,255,255,0.06);color:var(--muted)">OPTIONAL</span>
+          <span class="supp-arrow">▶</span>
+        </div>
+        <div class="supp-detail" style="display:none">Beta alanine increases muscle carnosine, which buffers lactic acid. Useful for bouldering — when you're pumped mid-route, carnosine delays the burn. Requires ~4 weeks of daily loading before effect kicks in. Expect tingling (paresthesia) — completely harmless.</div>
+      </div>
+    </div>
+
+    <!-- ── TARGETS ── -->
+    <div class="sec">
+      <div class="sec-tag">Goals · Next Scan Targets</div>
+      <div class="sec-head">What success looks like in 14 weeks</div>
+      <div class="gcard glass">
+        <div class="target">
+          <div class="target-name">Body Fat %</div>
+          <div class="target-from">15.5%</div>
+          <div class="target-arr">→</div>
+          <div class="target-to">10–11%</div>
+          <div class="target-note">14–16 wks</div>
+        </div>
+        <div class="target">
+          <div class="target-name">Fat Mass</div>
+          <div class="target-from">9.7 kg</div>
+          <div class="target-arr">→</div>
+          <div class="target-to">≤6.8 kg</div>
+          <div class="target-note">Lose ~3 kg</div>
+        </div>
+        <div class="target">
+          <div class="target-name">Skeletal Muscle Mass</div>
+          <div class="target-from">29.6 kg</div>
+          <div class="target-arr">→</div>
+          <div class="target-to">≥29.5 kg</div>
+          <div class="target-note">Hold or grow</div>
+        </div>
+        <div class="target">
+          <div class="target-name">Body Weight</div>
+          <div class="target-from">62.7 kg</div>
+          <div class="target-arr">→</div>
+          <div class="target-to">~59.5 kg</div>
+          <div class="target-note">Drop ~3.2 kg</div>
+        </div>
+        <div class="target">
+          <div class="target-name">Visceral Fat Level</div>
+          <div class="target-from">Level 6</div>
+          <div class="target-arr">→</div>
+          <div class="target-to">≤Level 3</div>
+          <div class="target-note">Back Optimal</div>
+        </div>
+        <div class="target">
+          <div class="target-name">BWI Score</div>
+          <div class="target-from">7.9 / 10</div>
+          <div class="target-arr">→</div>
+          <div class="target-to">≥9.0 / 10</div>
+          <div class="target-note">Athletic rating</div>
+        </div>
+      </div>
+
+      <!-- Cut progress tracker -->
+      <div class="gcard glass" style="margin-top:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-weight:800;font-size:14px;">Cut started</span>
+          <span id="prog-label" style="font-size:13px;color:var(--muted)">Week 0 of 16</span>
+        </div>
+        <div class="prog-wrap"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--muted);">
+          <span>Jun 19 '26</span>
+          <span>Oct 9 '26 (target)</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+
+  <footer style="text-align:center;padding:28px 24px 36px;color:var(--muted);font-size:12px;position:relative;z-index:1;">
+    Dugong Inc. · Serena, Vera, Josh, Kai, Dot, Quinn · June 2026<br>
+    <span style="opacity:0.5;margin-top:4px;display:block;">For personal use. Consult a healthcare professional before starting any diet or training program.</span>
+  </footer>
 </div>
 
-<footer>
-  Generated by Dugong Inc. · Serena, Vera, Josh, Kai, Dot, Quinn · June 2026<br>
-  <span style="margin-top:4px;display:block;opacity:0.5;">For personal use only. Consult a healthcare professional before starting any diet or training program.</span>
-</footer>
+<!-- FAB -->
+<button class="fab glass" onclick="scrollToDay()" title="Jump to today's target">📋</button>
 
 <script>
-const scanLabels = ["May '25", "Jul '25", "Sep '25", "Oct '25", "Jun '26"];
-const chartDefaults = {
+// ── Day data ──
+const DAYS = {
+  weights: {
+    label: 'Weights Day — Fuel the lift',
+    kcal: 2300, protein: 200, carbs: 240, fat: 65,
+    color: '#A78BFA',
+    tip: '⚡ Load 50–70g carbs 90 min before lifting. Hit 40–50g protein post-workout. Don\'t skip creatine.',
+    tipIcon: '⚡',
+  },
+  boulder: {
+    label: 'Boulder Day — Grip and send',
+    kcal: 2200, protein: 200, carbs: 215, fat: 62,
+    color: '#3DFFA3',
+    tip: '🧗 Bouldering is glycolytic. Eat 60g carbs 90 min before. Sip BCAAs mid-session. Protein shake after.',
+    tipIcon: '🧗',
+  },
+  walk: {
+    label: 'Walk Day — Light activity',
+    kcal: 2050, protein: 200, carbs: 182, fat: 65,
+    color: '#FFD166',
+    tip: '🚶 Moderate carbs. 10,000 steps adds ~300 kcal burn without CNS stress. Prioritize sleep tonight.',
+    tipIcon: '🚶',
+  },
+  rest: {
+    label: 'Rest Day — Recover and rebuild',
+    kcal: 1900, protein: 200, carbs: 145, fat: 68,
+    color: '#FF6B8A',
+    tip: '😴 Lowest carb day. High protein + fat keeps you full. Prioritize 8h sleep — this is when muscle is built.',
+    tipIcon: '😴',
+  }
+};
+
+let activeDay = 'weights';
+
+function animateNumber(el, from, to, duration) {
+  const start = performance.now();
+  function step(now) {
+    const p = Math.min((now - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    const val = Math.round(from + (to - from) * ease);
+    el.textContent = val.toLocaleString();
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function selectDay(type) {
+  if (!DAYS[type]) return;
+  const prev = activeDay;
+  activeDay = type;
+  const d = DAYS[type];
+
+  // Update tabs
+  document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('active'));
+  const tab = document.querySelector(`.day-tab[data-type="${type}"]`);
+  if (tab) tab.classList.add('active');
+
+  // Fade transition
+  const slots = document.querySelectorAll('.fade-slot');
+  slots.forEach(s => s.classList.add('fading'));
+
+  setTimeout(() => {
+    // Calorie number
+    const kcalEl = document.getElementById('kcal-number');
+    const prevKcal = DAYS[prev].kcal;
+    kcalEl.style.color = d.color;
+    animateNumber(kcalEl, prevKcal, d.kcal, 400);
+
+    // Label
+    document.getElementById('day-label').textContent = d.label;
+
+    // Macros
+    const maxCarbs = 260, maxProt = 240, maxFat = 80;
+    document.getElementById('bar-protein').style.width = (d.protein / maxProt * 100) + '%';
+    document.getElementById('bar-carbs').style.width = (d.carbs / maxCarbs * 100) + '%';
+    document.getElementById('bar-fat').style.width = (d.fat / maxFat * 100) + '%';
+    document.getElementById('val-protein').textContent = d.protein + 'g';
+    document.getElementById('val-carbs').textContent = d.carbs + 'g';
+    document.getElementById('val-fat').textContent = d.fat + 'g';
+
+    // Tip
+    document.getElementById('tip-text').textContent = d.tip.replace(/^[^ ]+ /, '');
+
+    // Un-fade
+    slots.forEach(s => s.classList.remove('fading'));
+  }, 150);
+}
+
+function toggleSupp(el) {
+  const detail = el.nextElementSibling;
+  const arrow = el.querySelector('.supp-arrow');
+  const isOpen = detail.style.display !== 'none';
+  detail.style.display = isOpen ? 'none' : 'block';
+  if (arrow) arrow.style.transform = isOpen ? '' : 'rotate(90deg)';
+}
+
+function scrollToDay() {
+  document.querySelector('.day-selector-wrap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// ── Progress bar ──
+(function() {
+  const start = new Date('2026-06-19');
+  const end   = new Date('2026-10-09');
+  const now   = new Date();
+  const total = end - start;
+  const elapsed = Math.max(0, now - start);
+  const pct = Math.min(100, (elapsed / total) * 100);
+  const weeks = Math.max(0, Math.floor(elapsed / (7 * 86400000)));
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = `Week ${weeks} of 16`;
+})();
+
+// ── Charts ──
+const labels = ["May '25","Jul '25","Sep '25","Oct '25","Jun '26"];
+const chartCfg = {
   responsive: true,
   maintainAspectRatio: false,
   plugins: {
     legend: { display: false },
     tooltip: {
-      backgroundColor: '#1C1C28',
-      borderColor: 'rgba(255,255,255,0.08)',
+      backgroundColor: 'rgba(20,18,35,0.95)',
+      borderColor: 'rgba(255,255,255,0.1)',
       borderWidth: 1,
-      titleColor: '#7A7A96',
-      bodyColor: '#F0F0F5',
+      titleColor: 'rgba(242,242,255,0.5)',
+      bodyColor: '#F2F2FF',
       padding: 10,
+      cornerRadius: 10,
     }
   },
   scales: {
-    x: {
-      grid: { color: 'rgba(255,255,255,0.04)' },
-      ticks: { color: '#7A7A96', font: { family: 'Plus Jakarta Sans', size: 11 } }
-    },
-    y: {
-      grid: { color: 'rgba(255,255,255,0.04)' },
-      ticks: { color: '#7A7A96', font: { family: 'Plus Jakarta Sans', size: 11 } }
-    }
-  }
+    x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(242,242,255,0.4)', font: { family: 'Plus Jakarta Sans', size: 10 } } },
+    y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(242,242,255,0.4)', font: { family: 'Plus Jakarta Sans', size: 10 } } }
+  },
+  elements: { point: { radius: 5, hoverRadius: 7 } }
 };
 
-// Body Fat % Chart
 new Chart(document.getElementById('bfChart'), {
   type: 'line',
   data: {
-    labels: scanLabels,
-    datasets: [{
-      data: [10.5, 11.1, 13.3, 12.6, 15.5],
-      borderColor: '#FF6C6C',
-      backgroundColor: 'rgba(255,108,108,0.08)',
-      borderWidth: 2.5,
-      pointBackgroundColor: '#FF6C6C',
-      pointRadius: 4,
-      fill: true,
-      tension: 0.3,
-    }, {
-      data: [10, 10, 10, 10, 10],
-      borderColor: 'rgba(61,214,140,0.3)',
-      borderDash: [4, 4],
-      borderWidth: 1.5,
-      pointRadius: 0,
-      fill: false,
-    }, {
-      data: [11, 11, 11, 11, 11],
-      borderColor: 'rgba(61,214,140,0.3)',
-      borderDash: [4, 4],
-      borderWidth: 1.5,
-      pointRadius: 0,
-      fill: false,
-    }]
+    labels,
+    datasets: [
+      {
+        data: [10.5, 11.1, 13.3, 12.6, 15.5],
+        borderColor: '#FF6B8A',
+        backgroundColor: 'rgba(255,107,138,0.1)',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#FF6B8A',
+        fill: true, tension: 0.35,
+      },
+      { data: [10,10,10,10,10], borderColor: 'rgba(61,255,163,0.3)', borderDash: [4,4], borderWidth: 1.5, pointRadius: 0, fill: false },
+      { data: [11,11,11,11,11], borderColor: 'rgba(61,255,163,0.3)', borderDash: [4,4], borderWidth: 1.5, pointRadius: 0, fill: false }
+    ]
   },
-  options: {
-    ...chartDefaults,
-    scales: {
-      ...chartDefaults.scales,
-      y: { ...chartDefaults.scales.y, min: 8, max: 18,
-        ticks: { ...chartDefaults.scales.y.ticks, callback: v => v + '%' }
-      }
-    }
-  }
+  options: { ...chartCfg, scales: { ...chartCfg.scales, y: { ...chartCfg.scales.y, min: 8, max: 18, ticks: { ...chartCfg.scales.y.ticks, callback: v => v + '%' } } } }
 });
 
-// SMM Chart
 new Chart(document.getElementById('smmChart'), {
   type: 'line',
   data: {
-    labels: scanLabels,
+    labels,
     datasets: [{
       data: [29.5, 28.7, 28.9, 29.2, 29.6],
-      borderColor: '#6C63FF',
-      backgroundColor: 'rgba(108,99,255,0.08)',
+      borderColor: '#7B73FF',
+      backgroundColor: 'rgba(123,115,255,0.1)',
       borderWidth: 2.5,
-      pointBackgroundColor: '#6C63FF',
-      pointRadius: 4,
-      fill: true,
-      tension: 0.3,
+      pointBackgroundColor: '#7B73FF',
+      fill: true, tension: 0.35,
     }]
   },
-  options: {
-    ...chartDefaults,
-    scales: {
-      ...chartDefaults.scales,
-      y: { ...chartDefaults.scales.y, min: 27, max: 32,
-        ticks: { ...chartDefaults.scales.y.ticks, callback: v => v + ' kg' }
-      }
-    }
-  }
+  options: { ...chartCfg, scales: { ...chartCfg.scales, y: { ...chartCfg.scales.y, min: 27, max: 32, ticks: { ...chartCfg.scales.y.ticks, callback: v => v + 'kg' } } } }
 });
 </script>
 </body>
